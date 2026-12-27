@@ -1,0 +1,31 @@
+name: Code Quality
+
+# On every push, to any branch. Naming `branches` leaves the tags out.
+on:
+  push:
+    branches: ['**']
+
+# A new commit cancels the run of the one before it, on the same branch only: the group holds the
+# ref, so it never reaches a tag's run or another branch's.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+      - name: Install
+        run: npm ci
+      - name: Run TypeScript
+        run: npm run typecheck
